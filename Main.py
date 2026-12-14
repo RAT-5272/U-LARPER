@@ -1,11 +1,16 @@
+"""
+Temporary test file to validate the encoder works (it did)
+"""
+
+
 
 import json
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from torch.nn.utils.rnn import pad_sequence
-from Model.Helpers.EncoderDecoderTransformer import EncoderDecoderTransformer
-from Model.Encoders.Text.Tokeniser import Tokeniser
+from Model.Current.Helpers.EncoderDecoderTransformer import EncoderDecoderTransformer
+from Model.Current.Encoders.Text.Tokeniser import Tokeniser
 
 import time
 
@@ -40,8 +45,8 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 """
 # Train tokeniser
 with open("TokeniserData.txt", "r", encoding = "utf-8") as tokeniserDataFile:
-	tokeniser = Tokeniser(text = tokeniserDataFile.read(), targetCount = TOKEN_COUNT, filePath = TOKENISER_PATH)
-	print("Done")
+    tokeniser = Tokeniser(text = tokeniserDataFile.read(), targetCount = TOKEN_COUNT, filePath = TOKENISER_PATH)
+    print("Done")
 """
 
 tokeniser = Tokeniser(filePath = TOKENISER_PATH)
@@ -171,50 +176,50 @@ def CreateDataset():
 
 
 class InstructionDataset(Dataset):
-	def __init__(self):
-		self.data = CreateDataset()
+    def __init__(self):
+        self.data = CreateDataset()
 
-	def __len__(self):
-		return len(self.data)
+    def __len__(self):
+        return len(self.data)
 
-	def __getitem__(self, index):
-		return self.data[index]
+    def __getitem__(self, index):
+        return self.data[index]
 
 def CollateBatch(batch):
-	sources, targets = zip(*batch)
+    sources, targets = zip(*batch)
 
-	sources = pad_sequence(
-		sources,
-		batch_first=True,
-		padding_value=PAD_TOKEN
-	)
+    sources = pad_sequence(
+        sources,
+        batch_first=True,
+        padding_value=PAD_TOKEN
+    )
 
-	targets = pad_sequence(
-		targets,
-		batch_first=True,
-		padding_value=PAD_TOKEN
-	)
+    targets = pad_sequence(
+        targets,
+        batch_first=True,
+        padding_value=PAD_TOKEN
+    )
 
-	return sources, targets
+    return sources, targets
 
 
 model = EncoderDecoderTransformer(
-	sourceVocabularySize = TOKEN_COUNT,
-	targetVocabularySize = TOKEN_COUNT,
+    sourceVocabularySize = TOKEN_COUNT,
+    targetVocabularySize = TOKEN_COUNT,
 
-	sourceSequenceLength = INPUT_SEQUENCE_LENGTH,
-	targetSequenceLength = OUTPUT_SEQUENCE_LENGTH,
+    sourceSequenceLength = INPUT_SEQUENCE_LENGTH,
+    targetSequenceLength = OUTPUT_SEQUENCE_LENGTH,
 
-	embeddingDimension = EMBEDDING_DIMENSION,
+    embeddingDimension = EMBEDDING_DIMENSION,
 
-	encoderBlockCount = ENCODER_COUNT,
-	decoderBlockCount = DECODER_COUNT,
+    encoderBlockCount = ENCODER_COUNT,
+    decoderBlockCount = DECODER_COUNT,
 
-	attentionHeadCount = ATTENTION_HEAD_COUNT,
+    attentionHeadCount = ATTENTION_HEAD_COUNT,
 
-	feedForwardsDimension = FEED_FORWARDS_DIMENSION,
+    feedForwardsDimension = FEED_FORWARDS_DIMENSION,
 
-	dropout = DROPOUT
+    dropout = DROPOUT
 )
 
 model.to(device)
@@ -229,17 +234,17 @@ print(f"Total: {total}, Trainable: {trainable}")
 dataset = InstructionDataset()
 
 dataloader = DataLoader(
-	dataset,
-	batch_size=BATCH_SIZE,
-	shuffle=True,
-	collate_fn=CollateBatch
+    dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=True,
+    collate_fn=CollateBatch
 )
 
 
 
 optimizer = torch.optim.AdamW(
-	model.parameters(),
-	lr=LEARNING_RATE
+    model.parameters(),
+    lr=LEARNING_RATE
 )
 
 
@@ -250,88 +255,91 @@ lossFunction = nn.CrossEntropyLoss(ignore_index=PAD_TOKEN)
 trainStartTime = time.time()
 
 for epoch in range(EPOCHS):
-	model.train()
+    model.train()
 
-	totalLoss = 0
+    totalLoss = 0
 
-	for batchIndex, (source, target) in enumerate(dataloader):
+    for batchIndex, (source, target) in enumerate(dataloader):
 
-		source = source.to(device)
-		target = target.to(device)
+        source = source.to(device)
+        target = target.to(device)
 
-		# Shift targets right for teacher forcing
-		decoderInput = target[:, :-1]
-		expectedOutput = target[:, 1:]
+        # Shift targets right for teacher forcing
+        decoderInput = target[:, :-1]
+        expectedOutput = target[:, 1:]
 
-		# Source padding mask
-		sourceMask = (source != PAD_TOKEN)[:, None, None, :]
+        # Source padding mask
+        sourceMask = (source != PAD_TOKEN)[:, None, None, :]
 
-		# Target padding + causal mask
-		targetLength = decoderInput.shape[1]
+        # Target padding + causal mask
+        targetLength = decoderInput.shape[1]
 
-		causalMask = torch.tril(
-			torch.ones(
-				targetLength,
-				targetLength,
-				device=device
-			)
-		).bool()
+        causalMask = torch.tril(
+            torch.ones(
+                targetLength,
+                targetLength,
+                device=device
+            )
+        ).bool()
 
-		targetMask = (
-			(decoderInput != PAD_TOKEN)[:, None, None, :]
-			& causalMask[None, None, :, :]
-		)
+        targetMask = (
+            (decoderInput != PAD_TOKEN)[:, None, None, :]
+            & causalMask[None, None, :, :]
+        )
 
-		# Forward pass
-		encoderOutput = model.Encode(source, sourceMask)
+        # Forward pass
+        encoderOutput = model.Encode(source, sourceMask)
 
-		decoderOutput = model.Decode(
-			encoderOutput,
-			sourceMask,
-			decoderInput,
-			targetMask
-		)
+        decoderOutput = model.Decode(
+            encoderOutput,
+            sourceMask,
+            decoderInput,
+            targetMask
+        )
 
-		logits = model.Project(decoderOutput)
+        logits = model.Project(decoderOutput)
 
-		# Calculate loss
-		loss = lossFunction(
-			logits.reshape(-1, TOKEN_COUNT),
-			expectedOutput.reshape(-1)
-		)
+        # Calculate loss
+        loss = lossFunction(
+            logits.reshape(-1, TOKEN_COUNT),
+            expectedOutput.reshape(-1)
+        )
 
-		# Backpropagation
-		optimizer.zero_grad(set_to_none=True)
-		loss.backward()
+        # Backpropagation
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
 
-		# Prevent excessively large gradients
-		torch.nn.utils.clip_grad_norm_(
-			model.parameters(),
-			max_norm=1.0
-		)
+        # Prevent excessively large gradients
+        torch.nn.utils.clip_grad_norm_(
+            model.parameters(),
+            max_norm=1.0
+        )
 
-		optimizer.step()
+        optimizer.step()
 
-		totalLoss += loss.item()
+        totalLoss += loss.item()
 
-		if batchIndex % 10 == 0:
-			print(
-				f"Epoch {epoch + 1}/{EPOCHS} | "
-				f"Batch {batchIndex}/{len(dataloader)} | "
-				f"Loss: {loss.item():.4f}"
-			)
+        percentageComplete = (epoch * len(dataloader) + batchIndex) / (len(dataloader) * EPOCHS)
 
-	averageLoss = totalLoss / len(dataloader)
+        if batchIndex % 10 == 0:
+            print(
+                f"Epoch {epoch + 1}/{EPOCHS} | "
+                f"Batch {batchIndex}/{len(dataloader)} | "
+                f"Loss: {loss.item():.4f}\n"
+                f"Time elapsed: {time.time()-trainStartTime:.1f} | Estimated time left: {(1/percentageComplete) * (time.time() - trainStartTime):.1f}\n"
+            )
 
-	percentageComplete = (epoch * len(dataloader) + batchIndex) / (len(dataloader) * EPOCHS)
+    averageLoss = totalLoss / len(dataloader)
 
-	print(
-		f"\nEpoch {epoch + 1} complete\n"
-		f"Average Loss: {averageLoss:.4f}\n"
-		f"Time elapsed: {time.time()-trainStartTime:.1f} | Estimated time left: {(1/percentageComplete) * (time.time() - trainStartTime):.1f}\n"
-	)
+    percentageComplete = (epoch * len(dataloader) + batchIndex) / (len(dataloader) * EPOCHS)
 
-	torch.save(model.state_dict(), "TransformerCheckpoint.pt")
+    print(
+        f"\nEpoch {epoch + 1} complete\n"
+        f"Average Loss: {averageLoss:.4f}\n"
+        f"Time elapsed: {time.time()-trainStartTime:.1f} | Estimated time left: {(1/percentageComplete) * (time.time() - trainStartTime):.1f}\n"
+    )
+
+    torch.save(model.state_dict(), "TransformerCheckpoint.pt")
 
 
 
@@ -425,4 +433,4 @@ def GenerateResponse(prompt: str, maxNewTokens=OUTPUT_SEQUENCE_LENGTH - 1):
 
 
 while True:
-	print(GenerateResponse(input("You: ")))
+    print(GenerateResponse(input("You: ")))
