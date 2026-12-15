@@ -69,12 +69,15 @@ U-LARPER is currently just an experimental architecture and idea under developme
 <h2 align="center"> Repository Contents </h2>
 
 ```
-Model/            The U-LARPER architecture 'backend'
-Docs/             Folder for all documentation
-X→ Documentation/  Technical documentation
-X→ Examples/       Example code for training and inference of the model
-X→ Comparisons/    Graphs and charts comparing U-LARPER with Transformers
-→ Images/         Images for the README
+ModelSave/          Where the model is stored for loading
+Model/Current/      The U-LARPER architecture 'backend'
+  → ULARPER.py      API for the model
+Model/Versions/     Past versions of the model
+Docs/               Folder for all documentation
+  → Documentation/  Technical documentation and changelogs
+  → Examples/       Example code for training and inference of the model
+  → Comparisons/    Graphs and charts comparing U-LARPER with Transformers
+  → Images/         Images for the README
 ```
 
 <h2 align="center"> Detailed Documentation & Research </h2>

@@ -10,7 +10,7 @@ from .MuonTagging import UseMuon
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                        Embeddings
+						Embeddings
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -58,7 +58,7 @@ class InputEmbeddings(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                    Positional Encoding
+					Positional Encoding
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -125,7 +125,7 @@ class SinusoidalPositionalEncoding(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                    Layer Normalisation
+					Layer Normalisation
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -160,7 +160,7 @@ class LayerNormalisation(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                       Feed Forwards
+					Feed Forwards
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -207,7 +207,7 @@ class FeedForwardsBlock(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                       Attention
+					Attention
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -309,7 +309,7 @@ class MultiHeadAttentionBlock(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                        Residuals
+						Residuals
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -342,7 +342,7 @@ class ResidualConnection(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                         Encoder
+						Encoder
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -350,8 +350,8 @@ class ResidualConnection(nn.Module):
 
 class EncoderBlock(nn.Module):
 	def __init__(self,
-	        embeddingDimension: int,
-	        selfAttentionBlock: MultiHeadAttentionBlock,
+			embeddingDimension: int,
+			selfAttentionBlock: MultiHeadAttentionBlock,
 			feedForwardBlock: FeedForwardsBlock,
 			dropout: float
 		):
@@ -396,7 +396,7 @@ class Encoder(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                         Decoder
+						Decoder
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -404,9 +404,9 @@ class Encoder(nn.Module):
 
 class DecoderBlock(nn.Module):
 	def __init__(self,
-	        embeddingDimension: int,
-	        selfAttentionBlock: MultiHeadAttentionBlock,
-	        crossAttentionBlock: MultiHeadAttentionBlock,
+			embeddingDimension: int,
+			selfAttentionBlock: MultiHeadAttentionBlock,
+			crossAttentionBlock: MultiHeadAttentionBlock,
 			feedForwardBlock: FeedForwardsBlock,
 			dropout: float
 		):
@@ -473,7 +473,7 @@ class Decoder(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                    Projection Layer
+					Projection Layer
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -501,7 +501,7 @@ class ProjectionLayer(nn.Module):
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
-                Encoder-Decoder Transformer
+				Encoder-Decoder Transformer
 
 [Ꝟ ———————————————————————————————————————————————————— Ꝟ]
 
@@ -516,13 +516,12 @@ class EncoderDecoderTransformer(nn.Module):
 		targetSequenceLength: int,
 	
 		embeddingDimension: int = 512,
+		feedForwardsDimension: int = 2048,
 	
 		encoderBlockCount: int = 6,
 		decoderBlockCount: int = 6,
 	
 		attentionHeadCount: int = 8,
-		
-		feedForwardsDimension: int = 2048,
 	
 		dropout: float = 0.1
 	):
