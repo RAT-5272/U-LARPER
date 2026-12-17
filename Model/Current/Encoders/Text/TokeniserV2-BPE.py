@@ -37,23 +37,7 @@ class TextTokeniser:
 		if self.frozen:
 			raise AttributeError("TextTokeniser is frozen but a self.Train was attempted which would overwrite data.")
 
-
-
-
-# EXAMPLE FOR GOOD COMMENTING
-def DivideNumbers(a: float, b: float) -> float:
-	"""
-	Divides one number by another.
-
-	Args:
-		a (float): The numerator.
-		b (float): The denominator.
-
-	Returns:
-		float: The result of the division.
-
-	Raises:
-		ZeroDivisionError: If b is zero.
-	"""
-
-	return a / b
+	def MaskRandomly(self,
+	        inputTokenIDs: list[int],
+			maskPercentage: float = 0.2
+		)
